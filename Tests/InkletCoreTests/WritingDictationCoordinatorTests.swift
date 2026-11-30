@@ -555,9 +555,11 @@ final class WritingDictationCoordinatorTests: XCTestCase {
         )
         await harness.client.waitUntilNextEventIsBlocked()
 
+        // Release the late final only after the timeout has latched, so the test doesn't depend on
+        // which of the two resumed tasks the scheduler runs first.
         harness.resumeTimeout()
-        harness.client.resumeNextEvent()
         let terminalContender = await harness.waitUntilPhase([.recovering, .complete])
+        harness.client.resumeNextEvent()
 
         XCTAssertEqual(terminalContender, .recovering)
         if terminalContender == .recovering {
